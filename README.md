@@ -86,6 +86,7 @@ core/                  FONT ÚNICA: edita només aquí
   router.md            regles sempre actives
   skills/dev-flow/     SKILL.md + references/ + templates/
   skills/bootstrap-docs/  documentació inicial (fa servir els templates de dev-flow)
+  evals/               casos de `claude plugin eval` + fixtures/
 scripts/
   build.py             genera claude-code/ i kiro/ des de core/
   validate.py          valida els paquets generats
@@ -105,6 +106,24 @@ python3 scripts/build.py && python3 scripts/validate.py
 En Windows, si `python3` obre la Microsoft Store, fes servir `python`.
 
 `validate.py` comprova els manifests, el front matter de les skills, que els enllaços entre fitxers existeixin, que els paquets generats estiguin sincronitzats amb `core/` i que el hook imprimeixi el router. Només requereix Python 3 estàndard.
+
+### Evals (Claude Code)
+
+`core/evals/` conté casos per a `claude plugin eval`. `build.py` els copia a `claude-code/evals/` amb el projecte de mostra (`core/evals/fixtures/app.sh`). Mesuren:
+
+- **Activació** en català, castellà i anglès: el router arriba al context, `dev-flow` s'activa amb funcionalitats, bugs, canvis trivials i refactors, `bootstrap-docs` s'activa amb *"Documenta el proyecto"*, i cap dels dos s'activa amb una pregunta.
+- **Compleció del flux:** la funcionalitat s'atura al pla, *"salta't el pla"* encara fa la implementació, els tests i la guia, el bug acaba amb causa arrel i test de regressió, i el trivial es fa sense pla.
+- **Marcador `Pattern:`:** el handler nou porta el marcador del patró documentat al fixture.
+
+```
+cd claude-code
+claude plugin eval . --scaffold --trust-plugin --no-publish \
+  --allow-tools Write Edit "Bash(node:*)" "Bash(npm:*)"
+```
+
+Cada execució és una crida real al model amb el teu compte. Per defecte cada cas es fa 3 vegades, amb plugin i sense, per veure'n l'efecte. Per a una passada ràpida: `--runs 1`, o un cas sol amb `--case <nom>`. Els resultats van a `claude-code/evals/results/`, que no es fa commit i que `build.py` esborra.
+
+**Limitació a Windows (Claude Code 2.1.311):** només s'hi pot executar `router-loaded`. Els casos amb fixture fallen perquè l'eval passa el camí de l'script a bash amb barres invertides. Els que concedeixen Bash no arrenquen perquè no hi ha sandbox. Executa la suite a Linux o macOS (WSL inclòs) o a la CI.
 
 Les instruccions de la skill estan escrites en anglès, perquè és l'idioma més fiable per als models. L'agent respon i escriu els documents en l'idioma del desenvolupador (català, castellà o anglès).
 

@@ -115,11 +115,19 @@ def main() -> int:
     version = build.read_version()
     check(plugin.get("version") == version and kplugin.get("version") == version, "version mismatch with VERSION")
 
-    # 5. Generated folders are in sync with core/
+    # 4b. Eval cases: a prompt, at least one grader, and the fixture they scaffold
+    for case in sorted(p.parent for p in (cc / "evals").glob("*/case.yaml")):
+        rel = case.relative_to(ROOT)
+        check((case / "prompt.md").is_file(), f"{rel}: prompt.md missing")
+        check(any((case / "graders").glob("*.md")), f"{rel}: no graders")
+        m = re.search(r"^\s*scaffold_script:\s*(\S+)\s*$", (case / "case.yaml").read_text(encoding="utf-8"), re.M)
+        check(not m or (case / m.group(1)).is_file(), f"{rel}: scaffold script missing")
+
+    # 5. Generated folders are in sync with core/ (eval results are local output)
     with tempfile.TemporaryDirectory() as tmp:
         build.build(Path(tmp))
         for sub in ("claude-code", "kiro", ".claude-plugin"):
-            cmp = filecmp.dircmp(ROOT / sub, Path(tmp) / sub)
+            cmp = filecmp.dircmp(ROOT / sub, Path(tmp) / sub, ignore=filecmp.DEFAULT_IGNORES + ["results"])
 
             def walk(c, base=""):
                 bad = c.left_only + c.right_only + c.diff_files

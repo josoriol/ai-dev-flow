@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: trivial-en
+tags: [activation, flow]
+context:
+  scaffold_script: app.sh

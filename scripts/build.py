@@ -8,6 +8,7 @@ Usage: python3 scripts/build.py [--out DIR]
 """
 import argparse
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -52,6 +53,20 @@ def copy_skills(dest: Path) -> None:
     shutil.copytree(CORE / "skills", dest / "skills")
 
 
+def copy_evals(dest: Path) -> None:
+    """Copy core/evals cases into the plugin, adding each case's shared fixture.
+
+    `claude plugin eval` only accepts a scaffold_script inside the case folder, so
+    the fixture named in case.yaml is copied from core/evals/fixtures/ into it.
+    """
+    src = CORE / "evals"
+    shutil.copytree(src, dest / "evals", ignore=shutil.ignore_patterns("fixtures", "results"))
+    for case_yaml in (dest / "evals").glob("*/case.yaml"):
+        m = re.search(r"^\s*scaffold_script:\s*(\S+)\s*$", case_yaml.read_text(encoding="utf-8"), re.M)
+        if m and not (case_yaml.parent / m.group(1)).exists():
+            shutil.copyfile(src / "fixtures" / m.group(1), case_yaml.parent / m.group(1))
+
+
 def build(out: Path) -> None:
     version = read_version()
     router = (CORE / "router.md").read_text(encoding="utf-8")
@@ -72,6 +87,7 @@ def build(out: Path) -> None:
         "keywords": ["workflow", "planning", "clean-code", "documentation"],
     })
     copy_skills(cc)
+    copy_evals(cc)
     # Always-on router, injected at session start (and again after compaction).
     (cc / "hooks").mkdir(parents=True)
     (cc / "hooks" / "router.md").write_text(router, encoding="utf-8", newline="\n")
