@@ -1,0 +1,15 @@
+{
+  "name": "ai-dev-flow",
+  "version": "0.1.0",
+  "description": "Integrated development flow for AI-assisted work: triage, clarifying questions, plan proposal, team guidelines, pattern documentation and a verification guide.",
+  "author": {
+    "name": "@josoriol"
+  },
+  "license": "MIT",
+  "keywords": [
+    "workflow",
+    "planning",
+    "clean-code",
+    "documentation"
+  ]
+}

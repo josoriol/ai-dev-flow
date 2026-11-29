@@ -1,0 +1,14 @@
+{
+  "name": "ai-dev-flow-marketplace",
+  "owner": {
+    "name": "@josoriol"
+  },
+  "description": "Team plugins for AI-assisted development with Claude Code.",
+  "plugins": [
+    {
+      "name": "ai-dev-flow",
+      "source": "./claude-code",
+      "description": "Integrated development flow for AI-assisted work: triage, clarifying questions, plan proposal, team guidelines, pattern documentation and a verification guide."
+    }
+  ]
+}
