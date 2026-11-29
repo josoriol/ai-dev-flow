@@ -43,6 +43,16 @@ En un projecte que encara no té `docs/patterns/` ni `docs/tools/`, demana *"Doc
 
 No modifica el codi font. Els marcadors `Pattern:` els afegeix `dev-flow` quan es toca cada mètode, o en una passada a part si la demanes.
 
+### Revisió de comprensió abans de pujar (opcional)
+
+Un últim control, a part del flux: s'entén el codi sense saber què volies fer? Demana *"Fes la revisió de comprensió dels meus canvis pendents"* (o *"revisión de comprensión"*, *"comprehension review"*). La skill `comprehension-review`:
+
+1. **Lectura cega:** un subagent amb context net llegeix només el codi pendent de pujar (commits no pujats, canvis sense commit i fitxers nous). No llegeix `docs/plans/` ni els missatges de commit, perquè revelarien la intenció.
+2. **Informe en llenguatge planer**, pensat també per a perfils poc tècnics: què fan els canvis, el comportament pas a pas, les dades afectades, **què no ha entès** i els possibles riscos.
+3. **Comparació opcional:** si vols, l'agent compara l'informe amb el pla o amb el que li expliques, i proposa com fer que el codi ho digui (noms, comentaris, tests).
+
+No modifica mai el codi. Si vols aplicar els suggeriments, passa per `dev-flow`. Funciona millor en una sessió nova, però si la conversa ja conté la feina, l'aïllament el garanteix el subagent.
+
 ## Com funciona
 
 Una skill o un power per si sols no garanteixen que s'activin, així que hi ha dues capes:
@@ -78,6 +88,7 @@ Amb el paquet instal·lat, demana per exemple:
 - *"Arregla l'error del login quan el token ha caducat"* → camí de bug: reproduir, causa arrel, canvi mínim i test de regressió.
 - *"Canvia el text del botó a Desa"* → implementació directa.
 - *"Documenta el projecte"* → inventari de patrons i eines i **aturada** per confirmar abans d'escriure `docs/`.
+- *"Fes la revisió de comprensió dels meus canvis pendents"* → informe d'un lector sense context i, si vols, comparació amb el que pretenies.
 
 ## Estructura del repositori
 
@@ -86,6 +97,7 @@ core/                  FONT ÚNICA: edita només aquí
   router.md            regles sempre actives
   skills/dev-flow/     SKILL.md + references/ + templates/
   skills/bootstrap-docs/  documentació inicial (fa servir els templates de dev-flow)
+  skills/comprehension-review/  revisió cega opcional abans de pujar
   evals/               casos de `claude plugin eval` + fixtures/
 scripts/
   build.py             genera claude-code/ i kiro/ des de core/

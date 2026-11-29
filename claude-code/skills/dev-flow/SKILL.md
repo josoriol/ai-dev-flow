@@ -59,6 +59,7 @@ Keep it short and in this order:
 2. The verification guide (full for a feature, short for a bug).
 3. Docs created or updated: plan file, patterns, tools.
 4. What you did not verify or could not run, and any risk the developer should know about.
+5. For a feature, one line: before pushing, they can ask for the optional comprehension review (skill `comprehension-review`), which has a reader with no context describe what the code does. Never run it yourself.
 
 ## Always
 

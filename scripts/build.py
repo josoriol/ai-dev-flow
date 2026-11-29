@@ -37,6 +37,8 @@ KIRO_KEYWORDS = [
     "new pattern", "nou patro", "nuevo patron", "architecture decision",
     "bootstrap docs", "document the project", "documenta el projecte", "documenta el proyecto",
     "project documentation", "documentacio del projecte", "documentacion del proyecto",
+    "comprehension review", "revisio de comprensio", "revision de comprension",
+    "review pending changes", "revisa els canvis", "revisa los cambios", "before push", "abans de pujar", "antes de subir",
 ]
 
 
