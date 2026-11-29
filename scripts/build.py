@@ -34,16 +34,18 @@ KIRO_KEYWORDS = [
     "test guide", "guia de proves", "guia de pruebas",
     "verification guide", "root cause", "causa arrel", "causa raiz",
     "new pattern", "nou patro", "nuevo patron", "architecture decision",
+    "bootstrap docs", "document the project", "documenta el projecte", "documenta el proyecto",
+    "project documentation", "documentacio del projecte", "documentacion del proyecto",
 ]
 
 
 def read_version() -> str:
-    return (ROOT / "VERSION").read_text().strip()
+    return (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 
 def write_json(path: Path, data: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def copy_skills(dest: Path) -> None:
@@ -52,7 +54,7 @@ def copy_skills(dest: Path) -> None:
 
 def build(out: Path) -> None:
     version = read_version()
-    router = (CORE / "router.md").read_text()
+    router = (CORE / "router.md").read_text(encoding="utf-8")
 
     for sub in ("claude-code", "kiro"):
         target = out / sub
@@ -72,7 +74,7 @@ def build(out: Path) -> None:
     copy_skills(cc)
     # Always-on router, injected at session start (and again after compaction).
     (cc / "hooks").mkdir(parents=True)
-    (cc / "hooks" / "router.md").write_text(router)
+    (cc / "hooks" / "router.md").write_text(router, encoding="utf-8", newline="\n")
     write_json(cc / "hooks" / "hooks.json", {
         "hooks": {
             "SessionStart": [{
@@ -114,7 +116,7 @@ def build(out: Path) -> None:
     # first content of the file.
     steering = out / "kiro" / "steering"
     steering.mkdir(parents=True)
-    (steering / "dev-flow-router.md").write_text("---\ninclusion: always\n---\n\n" + router)
+    (steering / "dev-flow-router.md").write_text("---\ninclusion: always\n---\n\n" + router, encoding="utf-8", newline="\n")
 
 
 def main() -> None:

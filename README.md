@@ -33,6 +33,16 @@ Triatge → Aclarir → Pla (confirmació) → Implementar → Registrar patrons
 
 El pla no és obligatori: queda a criteri del desenvolupador perquè el flux de correcció ràpida de bugs també sigui àgil.
 
+### Documentació inicial d'un projecte existent
+
+En un projecte que encara no té `docs/patterns/` ni `docs/tools/`, demana *"Documenta el projecte"* (o *"documenta el proyecto"*, *"bootstrap docs"*). La skill `bootstrap-docs`:
+
+1. Revisa els manifests de dependències, el README, la CI, l'estructura i una mostra del codi.
+2. Proposa un inventari de patrons (només els que es repeteixen almenys en dos llocs reals), eines i inconsistències, i **s'atura** perquè el confirmis.
+3. Escriu `docs/patterns/` i `docs/tools/` amb els seus índexs, amb exemples copiats del codi real.
+
+No modifica el codi font. Els marcadors `Pattern:` els afegeix `dev-flow` quan es toca cada mètode, o en una passada a part si la demanes.
+
 ## Com funciona
 
 Una skill o un power per si sols no garanteixen que s'activin, així que hi ha dues capes:
@@ -67,6 +77,7 @@ Amb el paquet instal·lat, demana per exemple:
 - *"Afegeix un endpoint per exportar els clients a CSV"* → triatge, preguntes si cal, pla i **aturada** per confirmar.
 - *"Arregla l'error del login quan el token ha caducat"* → camí de bug: reproduir, causa arrel, canvi mínim i test de regressió.
 - *"Canvia el text del botó a Desa"* → implementació directa.
+- *"Documenta el projecte"* → inventari de patrons i eines i **aturada** per confirmar abans d'escriure `docs/`.
 
 ## Estructura del repositori
 
@@ -74,6 +85,7 @@ Amb el paquet instal·lat, demana per exemple:
 core/                  FONT ÚNICA: edita només aquí
   router.md            regles sempre actives
   skills/dev-flow/     SKILL.md + references/ + templates/
+  skills/bootstrap-docs/  documentació inicial (fa servir els templates de dev-flow)
 scripts/
   build.py             genera claude-code/ i kiro/ des de core/
   validate.py          valida els paquets generats
@@ -90,15 +102,20 @@ No editis `claude-code/`, `kiro/` ni `.claude-plugin/` a mà. Després de tocar 
 python3 scripts/build.py && python3 scripts/validate.py
 ```
 
+En Windows, si `python3` obre la Microsoft Store, fes servir `python`.
+
 `validate.py` comprova els manifests, el front matter de les skills, que els enllaços entre fitxers existeixin, que els paquets generats estiguin sincronitzats amb `core/` i que el hook imprimeixi el router. Només requereix Python 3 estàndard.
 
 Les instruccions de la skill estan escrites en anglès, perquè és l'idioma més fiable per als models. L'agent respon i escriu els documents en l'idioma del desenvolupador (català, castellà o anglès).
 
 ## Estat i limitacions
 
-Versió 0.1.0: flux mínim extrem a extrem. Validat amb els validadors i el format oficial de cada eina (`claude plugin validate`), però encara no amb una sessió interactiva real. Queda per comprovar:
+Versió 0.1.0: flux mínim extrem a extrem. Validat amb els validadors i el format oficial de cada eina (`claude plugin validate`).
 
-- **Claude Code:** que la sortida del hook `SessionStart` s'afegeix al context de l'agent.
+Verificat a Claude Code amb una sessió real (`claude -p --plugin-dir ./claude-code`): la sortida del hook `SessionStart` arriba al context de l'agent, la skill apareix com `ai-dev-flow:dev-flow`, i *"Documenta el projecte"* activa `bootstrap-docs`, que s'atura a l'inventari.
+
+Queda per comprovar:
+
 - **Kiro:** que el power s'activa amb les paraules clau declarades i que l'import des de carpeta accepta el `plugin.json`.
 - **Kiro:** si la coincidència de paraules clau és literal o semàntica.
 
@@ -106,7 +123,7 @@ Versió 0.1.0: flux mínim extrem a extrem. Validat amb els validadors i el form
 
 - [x] F1: flux integrat mínim per a Claude Code i Kiro
 - [ ] F2: directrius en profunditat (escala de reutilització i Clean Code)
-- [ ] F3: registre de patrons i `bootstrap-docs` (documentació inicial d'un projecte existent)
+- [x] F3: registre de patrons i `bootstrap-docs` (documentació inicial d'un projecte existent)
 - [ ] F4: proves d'activació i de compleció del flux
 - [ ] F5: pilot amb l'equip
 

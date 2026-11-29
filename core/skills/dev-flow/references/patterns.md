@@ -46,7 +46,7 @@ It must teach. It covers what the pattern is, the problem it solves, where it is
 
 ## If `docs/` is missing or incomplete
 
-Create the minimal index files and document only what you introduced. Do not try to document the whole project. Tell the developer that the initial project documentation has not been generated yet.
+Create the minimal index files and document only what you introduced. Do not try to document the whole project. Tell the developer that the initial project documentation has not been generated yet, and that the `bootstrap-docs` skill can generate it as a separate task.
 
 ## Report
 

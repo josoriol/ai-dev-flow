@@ -60,9 +60,10 @@ def check_skill(skill_dir: Path) -> None:
     check(name == skill_dir.name, f"{rel}: name '{name}' must equal the folder name")
     check(bool(re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name)) and len(name) <= 64, f"{rel}: invalid skill name '{name}'")
     check(0 < len(desc) <= 1024, f"{rel}: description must be 1..1024 chars (is {len(desc)})")
-    # Every relative path mentioned in backticks must exist.
+    # Every relative path mentioned in backticks must exist, including references
+    # into a sibling skill (`../<skill>/templates/...`).
     for f in skill_dir.rglob("*.md"):
-        for ref in re.findall(r"`((?:references|templates)/[\w./-]+\.md)`", f.read_text()):
+        for ref in re.findall(r"`((?:\.\./[\w-]+/)?(?:references|templates)/[\w./-]+\.md)`", f.read_text(encoding="utf-8")):
             check((skill_dir / ref).is_file(), f"{f.relative_to(ROOT)}: broken reference '{ref}'")
 
 
