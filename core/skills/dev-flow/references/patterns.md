@@ -33,7 +33,7 @@ For each item:
 
 ## Mark the code
 
-Documentation that nobody can find from the code gets forgotten. Every method or function that applies a documented pattern carries the marker `Pattern: <name> (docs/patterns/<slug>.md)` in its comment, as described in `guidelines.md` (section "Point to documented patterns").
+Documentation that nobody can find from the code gets forgotten. Every method or function that applies a documented pattern carries the marker `Pattern: <name> (docs/patterns/<slug>.md)` in its comment, as described in `guidelines.md` (section 7, "Point to documented patterns").
 
 - When you apply an **existing** pattern, add the marker as you write the method.
 - When you introduce a **new** pattern, create its document first, then add the marker to every place you applied it.

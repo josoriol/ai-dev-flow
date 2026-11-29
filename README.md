@@ -112,7 +112,9 @@ Les instruccions de la skill estan escrites en anglès, perquè és l'idioma mé
 
 Versió 0.1.0: flux mínim extrem a extrem. Validat amb els validadors i el format oficial de cada eina (`claude plugin validate`).
 
-Verificat a Claude Code amb una sessió real (`claude -p --plugin-dir ./claude-code`): la sortida del hook `SessionStart` arriba al context de l'agent, la skill apareix com `ai-dev-flow:dev-flow`, i *"Documenta el projecte"* activa `bootstrap-docs`, que s'atura a l'inventari.
+Verificat a Claude Code amb una sessió real (`claude -p --plugin-dir ./claude-code`): la sortida del hook `SessionStart` arriba al context de l'agent, la skill apareix com `ai-dev-flow:dev-flow`, i *"Documenta el projecte"* activa `bootstrap-docs`, que s'atura a l'inventari. Amb una petició de funcionalitat i *"salta't el pla"*, l'agent fa el triatge com a funcionalitat, crea el pla, implementa reutilitzant el que hi ha, hi afegeix tests i lliura la guia de verificació.
+
+Per provar el plugin sense els altres plugins que tinguis instal·lats: `claude -p --setting-sources project --plugin-dir ./claude-code`.
 
 Queda per comprovar:
 
@@ -122,7 +124,7 @@ Queda per comprovar:
 ## Full de ruta
 
 - [x] F1: flux integrat mínim per a Claude Code i Kiro
-- [ ] F2: directrius en profunditat (escala de reutilització i Clean Code)
+- [x] F2: directrius en profunditat (escala de reutilització i Clean Code)
 - [x] F3: registre de patrons i `bootstrap-docs` (documentació inicial d'un projecte existent)
 - [ ] F4: proves d'activació i de compleció del flux
 - [ ] F5: pilot amb l'equip

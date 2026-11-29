@@ -11,15 +11,17 @@ Follow the steps in order. Read each reference file **when you reach its step**,
 
 ## Step 0: Triage
 
-Classify the request and tell the developer in one line what you decided and why.
+Classify the request and tell the developer in one line what you decided and why, before any other work. Repeat that line at the top of the final message.
 
 | Class | What it is | Path |
 |---|---|---|
-| Trivial | Typo, text, constant, rename, formatting, config value; a change you can describe in one sentence that touches one place | Implement directly following `references/guidelines.md`. One-line summary. No plan, no state file. |
+| Trivial | No new behaviour: typo, text, constant, rename, formatting, config value, touching one place | Implement directly following `references/guidelines.md`. One-line summary. No plan, no state file. |
 | Bug | Something that exists does not work as intended | Follow `references/bugfix.md` and stop there. |
-| Feature or change | New behaviour, new endpoint, screen or job; a change across several files; a new dependency or pattern; a data model or public API change; an ambiguous request | Full flow below. |
+| Feature or change | Any new behaviour, even if it fits in one file: new endpoint, handler, screen, job, field or rule; a change across several files; a new dependency or pattern; a data model or public API change; an ambiguous request | Full flow below. |
 
-When in doubt between Trivial and Feature, choose Feature and propose a plan. The developer can answer "skip the plan".
+The size of the diff does not decide the class: new behaviour is a Feature. When in doubt between Trivial and Feature, choose Feature and propose a plan. The developer can answer "skip the plan".
+
+**"Skip the plan" skips only the confirmation stop in step 3.** It never changes the class. When the developer asks for it, up front or after the proposal, still create the plan file, write a short plan in it, mark it "plan skipped by developer", and do steps 4, 5 and 6.
 
 ## Full flow (features and non-trivial changes)
 
@@ -39,7 +41,7 @@ Read `references/plan.md`, fill in the plan file, present a short summary in the
 
 ### 4. Implement
 
-Read `references/guidelines.md` and implement following the approved plan. When a method applies a documented pattern, say so in its comment with the `Pattern:` marker described there. If the scope changes, update the plan and tell the developer before continuing. Do not refactor unrelated code; mention it instead.
+Read `references/guidelines.md` and implement following the approved plan. When a method applies a documented pattern, say so in its comment with the `Pattern:` marker described there. If the scope changes, update the plan and tell the developer before continuing. Do not refactor unrelated code; mention it instead. Before moving to step 5, go through the self-check at the end of `references/guidelines.md`.
 
 ### 5. Register patterns
 
@@ -53,7 +55,7 @@ Read `references/verify-guide.md` and `templates/verification-guide.md`. Produce
 
 Keep it short and in this order:
 
-1. What was done, in two or three sentences.
+1. The triage line, then what was done, in two or three sentences.
 2. The verification guide (full for a feature, short for a bug).
 3. Docs created or updated: plan file, patterns, tools.
 4. What you did not verify or could not run, and any risk the developer should know about.
