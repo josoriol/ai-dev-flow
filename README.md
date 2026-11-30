@@ -7,7 +7,7 @@
 
 **Un flux de desenvolupament integrat perquè tot l'equip entengui el codi que genera la IA.**
 
-Funciona a [Claude Code](https://code.claude.com) i a [Kiro](https://kiro.dev), a partir d'una única font comuna. Pensat per a equips on els perfils júnior es troben amb codi generat que no saben explicar ni depurar.
+Funciona a [Claude Code](https://code.claude.com) i a [Kiro](https://kiro.dev). Pensat per a equips on els perfils júnior es troben amb codi generat que no saben explicar ni depurar.
 
 ## El problema
 
@@ -57,12 +57,14 @@ No modifica mai el codi. Si vols aplicar els suggeriments, passa per `dev-flow`.
 
 Una skill o un power per si sols no garanteixen que s'activin, així que hi ha dues capes:
 
-1. **Router sempre actiu** (`core/router.md`, uns 20 línies): diu a l'agent que qualsevol canvi de codi passa per `dev-flow`.
+1. **Router sempre actiu:** unes poques regles que l'agent té presents a cada sessió i que fan que qualsevol canvi de codi passi per `dev-flow`.
 2. **Skill `dev-flow`**, que carrega el contingut de cada fase només quan hi arriba, per no gastar context.
 
 Cada funcionalitat crea `docs/plans/<nom>.md` amb una llista de progrés que sobreviu a les compactacions de context.
 
 L'eina és agnòstica de llenguatge i de framework: les ordres de build i test es descobreixen del projecte, mai se suposen.
+
+L'agent respon i escriu els documents en l'idioma de qui li parla: català, castellà o anglès.
 
 ## Instal·lació
 
@@ -89,76 +91,6 @@ Amb el paquet instal·lat, demana per exemple:
 - *"Canvia el text del botó a Desa"* → implementació directa.
 - *"Documenta el projecte"* → inventari de patrons i eines i **aturada** per confirmar abans d'escriure `docs/`.
 - *"Fes la revisió de comprensió dels meus canvis pendents"* → informe d'un lector sense context i, si vols, comparació amb el que pretenies.
-
-## Estructura del repositori
-
-```
-core/                  FONT ÚNICA: edita només aquí
-  router.md            regles sempre actives
-  skills/dev-flow/     SKILL.md + references/ + templates/
-  skills/bootstrap-docs/  documentació inicial (fa servir els templates de dev-flow)
-  skills/comprehension-review/  revisió cega opcional abans de pujar
-  evals/               casos de `claude plugin eval` + fixtures/
-scripts/
-  build.py             genera claude-code/ i kiro/ des de core/
-  validate.py          valida els paquets generats
-claude-code/           GENERAT: plugin de Claude Code
-kiro/                  GENERAT: power de Kiro + steering
-.claude-plugin/        GENERAT: marketplace de Claude Code
-```
-
-## Desenvolupament
-
-No editis `claude-code/`, `kiro/` ni `.claude-plugin/` a mà. Després de tocar `core/` o `scripts/build.py`:
-
-```
-python3 scripts/build.py && python3 scripts/validate.py
-```
-
-En Windows, si `python3` obre la Microsoft Store, fes servir `python`.
-
-`validate.py` comprova els manifests, el front matter de les skills, que els enllaços entre fitxers existeixin, que els paquets generats estiguin sincronitzats amb `core/` i que el hook imprimeixi el router. Només requereix Python 3 estàndard.
-
-### Evals (Claude Code)
-
-`core/evals/` conté casos per a `claude plugin eval`. `build.py` els copia a `claude-code/evals/` amb el projecte de mostra (`core/evals/fixtures/app.sh`). Mesuren:
-
-- **Activació** en català, castellà i anglès: el router arriba al context, `dev-flow` s'activa amb funcionalitats, bugs, canvis trivials i refactors, `bootstrap-docs` s'activa amb *"Documenta el proyecto"*, i cap dels dos s'activa amb una pregunta.
-- **Compleció del flux:** la funcionalitat s'atura al pla, *"salta't el pla"* encara fa la implementació, els tests i la guia, el bug acaba amb causa arrel i test de regressió, i el trivial es fa sense pla.
-- **Marcador `Pattern:`:** el handler nou porta el marcador del patró documentat al fixture.
-
-```
-cd claude-code
-claude plugin eval . --scaffold --trust-plugin --no-publish \
-  --allow-tools Write Edit "Bash(node:*)" "Bash(npm:*)"
-```
-
-Cada execució és una crida real al model amb el teu compte. Per defecte cada cas es fa 3 vegades, amb plugin i sense, per veure'n l'efecte. Per a una passada ràpida: `--runs 1`, o un cas sol amb `--case <nom>`. Els resultats van a `claude-code/evals/results/`, que no es fa commit i que `build.py` esborra.
-
-**Limitació a Windows (Claude Code 2.1.311):** només s'hi pot executar `router-loaded`. Els casos amb fixture fallen perquè l'eval passa el camí de l'script a bash amb barres invertides. Els que concedeixen Bash no arrenquen perquè no hi ha sandbox. Executa la suite a Linux o macOS (WSL inclòs) o a la CI.
-
-Les instruccions de la skill estan escrites en anglès, perquè és l'idioma més fiable per als models. L'agent respon i escriu els documents en l'idioma del desenvolupador (català, castellà o anglès).
-
-## Estat i limitacions
-
-Versió 0.1.0: flux mínim extrem a extrem. Validat amb els validadors i el format oficial de cada eina (`claude plugin validate`).
-
-Verificat a Claude Code amb una sessió real (`claude -p --plugin-dir ./claude-code`): la sortida del hook `SessionStart` arriba al context de l'agent, la skill apareix com `ai-dev-flow:dev-flow`, i *"Documenta el projecte"* activa `bootstrap-docs`, que s'atura a l'inventari. Amb una petició de funcionalitat i *"salta't el pla"*, l'agent fa el triatge com a funcionalitat, crea el pla, implementa reutilitzant el que hi ha, hi afegeix tests i lliura la guia de verificació.
-
-Per provar el plugin sense els altres plugins que tinguis instal·lats: `claude -p --setting-sources project --plugin-dir ./claude-code`.
-
-Queda per comprovar:
-
-- **Kiro:** que el power s'activa amb les paraules clau declarades i que l'import des de carpeta accepta el `plugin.json`.
-- **Kiro:** si la coincidència de paraules clau és literal o semàntica.
-
-## Full de ruta
-
-- [x] F1: flux integrat mínim per a Claude Code i Kiro
-- [x] F2: directrius en profunditat (escala de reutilització i Clean Code)
-- [x] F3: registre de patrons i `bootstrap-docs` (documentació inicial d'un projecte existent)
-- [ ] F4: proves d'activació i de compleció del flux
-- [ ] F5: pilot amb l'equip
 
 ## Crèdits
 
